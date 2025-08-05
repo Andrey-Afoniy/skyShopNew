@@ -30,7 +30,7 @@ public class ProductBasket {
 
     public void printContents() {
         if (count == 0) {
-            System.out.println("в корзине пусто");
+            System.out.println("В корзине пусто");
             return;
         }
 

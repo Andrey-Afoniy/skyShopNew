@@ -28,7 +28,7 @@ public class App {
 
         System.out.println("Общая стоимость: " + basket.getTotalPrice());
 
-        System.out.println("Есть ли в корзине Банан? " + basket.containsProduct("Банан"));
+        System.out.println("Есть ли в корзине Хлеб? " + basket.containsProduct("Хлеб"));
 
         System.out.println("Есть ли в корзине Яйца? " + basket.containsProduct("Яйца"));
 
