@@ -1,17 +1,20 @@
 package org.skypro.skyshop;
 
 import org.skypro.skyshop.basket.ProductBasket;
-import org.skypro.skyshop.product.Product;
+import org.skypro.skyshop.product.SimpleProduct;
+import org.skypro.skyshop.product.DiscountedProduct;
+import org.skypro.skyshop.product.FixPriceProduct;
+
 
 public class App {
     public static void main(String[] args) {
 
-        Product apple = new Product("Яблоко", 50);
-        Product banana = new Product("Банан", 70);
-        Product orange = new Product("Апельсин", 80);
-        Product milk = new Product("Молоко", 90);
-        Product bread = new Product("Хлеб", 40);
-        Product eggs = new Product("Яйца", 120);
+        SimpleProduct apple = new SimpleProduct("Яблоко", 50);
+        SimpleProduct banana = new SimpleProduct("Банан", 70);
+        DiscountedProduct orange = new DiscountedProduct("Апельсин", 100, 20);
+        DiscountedProduct milk = new DiscountedProduct("Молоко", 120, 25);
+        FixPriceProduct bread = new FixPriceProduct("Хлеб");
+        FixPriceProduct eggs = new FixPriceProduct("Яйца");
 
         ProductBasket basket = new ProductBasket();
 
@@ -21,10 +24,11 @@ public class App {
         basket.addProduct(milk);
         basket.addProduct(bread);
 
-        basket.addProduct(eggs); // Должно вывести сообщение об ошибке
+        basket.addProduct(eggs);
 
         System.out.println("Содержимое корзины:");
         basket.printContents();
+        System.out.println();
 
         System.out.println("Общая стоимость: " + basket.getTotalPrice());
 
