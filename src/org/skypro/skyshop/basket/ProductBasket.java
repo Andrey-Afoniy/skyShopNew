@@ -30,14 +30,21 @@ public class ProductBasket {
 
     public void printContents() {
         if (count == 0) {
-            System.out.println("В корзине пусто");
+            System.out.println("в корзине пусто");
             return;
         }
 
+        int specialCount = 0;
+
         for (int i = 0; i < count; i++) {
-            System.out.printf("%s: %d%n", products[i].getName(), products[i].getPrice());
+            System.out.println(products[i].toString());
+            if (products[i].isSpecial()) {
+                specialCount++;
+            }
         }
+
         System.out.printf("Итого: %d%n", getTotalPrice());
+        System.out.printf("Специальных товаров: %d%n", specialCount);
     }
 
     public boolean containsProduct(String name) {
