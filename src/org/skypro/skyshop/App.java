@@ -11,6 +11,7 @@ import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.search.BestResultNotFound;
 
 import java.util.List;
+import java.util.Map;
 
 public class App {
     public static void main(String[] args) {
@@ -60,26 +61,29 @@ public class App {
         searchEngine.add(bananaArticle);
         searchEngine.add(dairyArticle);
 
-        System.out.println("\n=== Поиск по слову 'яблоко' (все результаты) ===");
-        List<Searchable> appleResults = searchEngine.search("яблоко");
+        System.out.println("\n=== Поиск по слову 'яблоко' (отсортированная Map) ===");
+        Map<String, Searchable> appleResults = searchEngine.search("яблоко");
         printSearchResults(appleResults);
 
-        System.out.println("\n=== Поиск по слову 'молоко' (все результаты) ===");
-        List<Searchable> milkResults = searchEngine.search("молоко");
+        System.out.println("\n=== Поиск по слову 'молоко' (отсортированная Map) ===");
+        Map<String, Searchable> milkResults = searchEngine.search("молоко");
         printSearchResults(milkResults);
+
+        System.out.println("\n=== Поиск по слову 'банан' (отсортированная Map) ===");
+        Map<String, Searchable> bananaResults = searchEngine.search("банан");
+        printSearchResults(bananaResults);
 
         System.out.println("\n=== Демонстрация работы корзины с удалением ===");
         ProductBasket basket = new ProductBasket();
 
         basket.addProduct(apple);
         basket.addProduct(banana);
-        basket.addProduct(apple2); // Второе яблоко
+        basket.addProduct(apple2);
         basket.addProduct(orange);
         basket.addProduct(milk);
 
         System.out.println("Содержимое корзины до удаления:");
         basket.printContents();
-
 
         System.out.println("\n--- Удаление продукта 'Яблоко' ---");
         List<Product> removedProducts = basket.removeProductsByName("Яблоко");
@@ -95,7 +99,6 @@ public class App {
         System.out.println("\nСодержимое корзины после удаления яблок:");
         basket.printContents();
 
-
         System.out.println("\n--- Удаление несуществующего продукта 'Ананас' ---");
         List<Product> removedNonExistent = basket.removeProductsByName("Ананас");
         System.out.println("Удаленные продукты:");
@@ -110,7 +113,6 @@ public class App {
         System.out.println("\nСодержимое корзины после попытки удаления ананаса:");
         basket.printContents();
 
-
         System.out.println("\n=== Поиск наиболее подходящего элемента ===");
 
         try {
@@ -122,20 +124,21 @@ public class App {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
-
         System.out.println("\n--- Очистка корзины ---");
         basket.clear();
         System.out.println("Содержимое корзины после очистки:");
         basket.printContents();
     }
 
-    private static void printSearchResults(List<Searchable> results) {
+    private static void printSearchResults(Map<String, Searchable> results) {
         if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
         } else {
-            for (int i = 0; i < results.size(); i++) {
-                Searchable result = results.get(i);
-                System.out.println((i + 1) + ". " + result.getStringRepresentation());
+            int index = 1;
+            for (Map.Entry<String, Searchable> entry : results.entrySet()) {
+                Searchable result = entry.getValue();
+                System.out.println(index + ". " + result.getStringRepresentation());
+                index++;
             }
             System.out.println("Всего найдено: " + results.size() + " результатов");
         }
