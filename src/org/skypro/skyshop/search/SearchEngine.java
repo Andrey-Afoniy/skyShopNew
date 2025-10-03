@@ -1,31 +1,25 @@
 package org.skypro.skyshop.search;
 
-public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count;
+import java.util.ArrayList;
+import java.util.List;
 
-    public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
-        this.count = 0;
+public class SearchEngine {
+    private final List<Searchable> searchables;
+
+    public SearchEngine() {
+        this.searchables = new ArrayList<>();
     }
 
     public void add(Searchable searchable) {
-        if (count < searchables.length) {
-            searchables[count] = searchable;
-            count++;
-        } else {
-            System.out.println("Невозможно добавить элемент в поисковый движок");
-        }
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int resultCount = 0;
+    public List<Searchable> search(String query) {
+        List<Searchable> results = new ArrayList<>();
 
-        for (int i = 0; i < count && resultCount < 5; i++) {
-            if (searchables[i].getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
-                results[resultCount] = searchables[i];
-                resultCount++;
+        for (Searchable searchable : searchables) {
+            if (searchable.getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
+                results.add(searchable);
             }
         }
 
@@ -41,13 +35,13 @@ public class SearchEngine {
         int maxOccurrences = 0;
         String lowerQuery = query.toLowerCase();
 
-        for (int i = 0; i < count; i++) {
-            String searchTerm = searchables[i].getSearchTerm().toLowerCase();
+        for (Searchable searchable : searchables) {
+            String searchTerm = searchable.getSearchTerm().toLowerCase();
             int occurrences = countOccurrences(searchTerm, lowerQuery);
 
             if (occurrences > maxOccurrences) {
                 maxOccurrences = occurrences;
-                bestMatch = searchables[i];
+                bestMatch = searchable;
             }
         }
 
