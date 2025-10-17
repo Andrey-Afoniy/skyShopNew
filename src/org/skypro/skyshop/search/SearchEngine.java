@@ -1,34 +1,65 @@
 package org.skypro.skyshop.search;
 
-public class SearchEngine {
-    private final Searchable[] searchables;
-    private int count;
+import java.util.*;
 
-    public SearchEngine(int capacity) {
-        this.searchables = new Searchable[capacity];
-        this.count = 0;
+public class SearchEngine {
+    private final List<Searchable> searchables;
+
+    public SearchEngine() {
+        this.searchables = new ArrayList<>();
     }
 
     public void add(Searchable searchable) {
-        if (count < searchables.length) {
-            searchables[count] = searchable;
-            count++;
-        } else {
-            System.out.println("Невозможно добавить элемент в поисковый движок");
-        }
+        searchables.add(searchable);
     }
 
-    public Searchable[] search(String query) {
-        Searchable[] results = new Searchable[5];
-        int resultCount = 0;
+    public Map<String, Searchable> search(String query) {
+        Map<String, Searchable> results = new TreeMap<>();
 
-        for (int i = 0; i < count && resultCount < 5; i++) {
-            if (searchables[i].getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
-                results[resultCount] = searchables[i];
-                resultCount++;
+        for (Searchable searchable : searchables) {
+            if (searchable.getSearchTerm().toLowerCase().contains(query.toLowerCase())) {
+                results.put(searchable.getName(), searchable);
             }
         }
 
         return results;
+    }
+
+    public Searchable findBestMatch(String query) throws BestResultNotFound {
+        if (query == null || query.isBlank()) {
+            throw new IllegalArgumentException("Поисковый запрос не может быть пустым");
+        }
+
+        Searchable bestMatch = null;
+        int maxOccurrences = 0;
+        String lowerQuery = query.toLowerCase();
+
+        for (Searchable searchable : searchables) {
+            String searchTerm = searchable.getSearchTerm().toLowerCase();
+            int occurrences = countOccurrences(searchTerm, lowerQuery);
+
+            if (occurrences > maxOccurrences) {
+                maxOccurrences = occurrences;
+                bestMatch = searchable;
+            }
+        }
+
+        if (bestMatch == null) {
+            throw new BestResultNotFound(query);
+        }
+
+        return bestMatch;
+    }
+
+    private int countOccurrences(String text, String substring) {
+        int count = 0;
+        int index = 0;
+
+        while ((index = text.indexOf(substring, index)) != -1) {
+            count++;
+            index += substring.length();
+        }
+
+        return count;
     }
 }
