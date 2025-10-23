@@ -2,6 +2,8 @@ package org.skypro.skyshop.basket;
 
 import org.skypro.skyshop.product.Product;
 import java.util.*;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 public class ProductBasket {
     private final Map<String, List<Product>> productsMap;
@@ -16,13 +18,9 @@ public class ProductBasket {
     }
 
     public int getTotalPrice() {
-        int total = 0;
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                total += product.getPrice();
-            }
-        }
-        return total;
+        return getAllProductsStream()
+                .mapToInt(Product::getPrice)
+                .sum();
     }
 
     public void printContents() {
@@ -31,19 +29,11 @@ public class ProductBasket {
             return;
         }
 
-        int specialCount = 0;
-
-        for (List<Product> productList : productsMap.values()) {
-            for (Product product : productList) {
-                System.out.println(product.toString());
-                if (product.isSpecial()) {
-                    specialCount++;
-                }
-            }
-        }
+        getAllProductsStream()
+                .forEach(product -> System.out.println(product.toString()));
 
         System.out.printf("Итого: %d%n", getTotalPrice());
-        System.out.printf("Специальных товаров: %d%n", specialCount);
+        System.out.printf("Специальных товаров: %d%n", getSpecialCount());
     }
 
     public boolean containsProduct(String name) {
@@ -57,5 +47,16 @@ public class ProductBasket {
     public List<Product> removeProductsByName(String name) {
         List<Product> removedProducts = productsMap.remove(name);
         return removedProducts != null ? removedProducts : new ArrayList<>();
+    }
+
+    private long getSpecialCount() {
+        return getAllProductsStream()
+                .filter(Product::isSpecial)
+                .count();
+    }
+
+    private Stream<Product> getAllProductsStream() {
+        return productsMap.values().stream()
+                .flatMap(Collection::stream);
     }
 }

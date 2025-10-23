@@ -15,26 +15,17 @@ import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
-
-        System.out.println("=== Демонстрация проверок данных ===");
-
-        try {
-            SimpleProduct invalidProduct1 = new SimpleProduct("", 50);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка при создании продукта с пустым названием: " + e.getMessage());
-        }
-
-
-        System.out.println("\n=== Создание корректных продуктов ===");
+        // Создаем корректные продукты разных типов
+        System.out.println("=== Создание корректных продуктов ===");
         SimpleProduct apple = new SimpleProduct("Яблоко", 50);
         SimpleProduct banana = new SimpleProduct("Банан", 70);
         SimpleProduct appleDuplicate = new SimpleProduct("Яблоко", 60); // Дубликат по имени
         DiscountedProduct orange = new DiscountedProduct("Апельсин", 100, 20);
-        DiscountedProduct milk = new DiscountedProduct("Молоко пастеризованное", 120, 25); // Длинное название
+        DiscountedProduct milk = new DiscountedProduct("Молоко пастеризованное", 120, 25);
         FixPriceProduct bread = new FixPriceProduct("Хлеб");
-        FixPriceProduct eggs = new FixPriceProduct("Яйца куриные свежие"); // Длинное название
+        FixPriceProduct eggs = new FixPriceProduct("Яйца куриные свежие");
 
-
+        // Создаем статьи с разной длиной названий для тестирования сортировки
         Article appleArticle = new Article("Польза яблок для здоровья человека",
                 "Яблоки содержат много витаминов и полезны для здоровья.");
 
@@ -47,36 +38,36 @@ public class App {
         Article shortArticle = new Article("Еда",
                 "Общая статья о продуктах питания.");
 
-
+        // Создаем поисковый движок
         SearchEngine searchEngine = new SearchEngine();
 
-
+        // Добавляем товары в поисковый движок
         searchEngine.add(apple);
         searchEngine.add(banana);
-        searchEngine.add(appleDuplicate);
+        searchEngine.add(appleDuplicate); // Не добавится из-за дубликата имени
         searchEngine.add(orange);
         searchEngine.add(milk);
         searchEngine.add(bread);
         searchEngine.add(eggs);
 
-
+        // Добавляем статьи в поисковый движок
         searchEngine.add(appleArticle);
         searchEngine.add(bananaArticle);
         searchEngine.add(dairyArticle);
         searchEngine.add(shortArticle);
 
-
+        // Демонстрация работы с дубликатами
         System.out.println("\n=== Тестирование устранения дубликатов ===");
         System.out.println("Попытка добавить продукт 'Яблоко' с другой ценой...");
         searchEngine.add(new SimpleProduct("Яблоко", 100)); // Не добавится
         System.out.println("Дубликаты автоматически устраняются благодаря Set");
 
-
-        System.out.println("\n=== Поиск по слову 'яблоко' (отсортированный Set) ===");
+        // Демонстрация измененного поиска с Stream API
+        System.out.println("\n=== Поиск по слову 'яблоко' (Stream API) ===");
         Set<Searchable> appleResults = searchEngine.search("яблоко");
         printSearchResults(appleResults);
 
-        System.out.println("\n=== Поиск по слову 'продукт' (отсортированный Set) ===");
+        System.out.println("\n=== Поиск по слову 'продукт' (Stream API) ===");
         Set<Searchable> productResults = searchEngine.search("продукт");
         printSearchResults(productResults);
 
@@ -84,26 +75,40 @@ public class App {
         Set<Searchable> allResults = searchEngine.search("");
         printSearchResults(allResults);
 
-
+        // Демонстрация сортировки по длине имени
         System.out.println("\n=== Демонстрация сортировки по длине имени ===");
         System.out.println("Результаты отсортированы от самого длинного названия к самому короткому:");
-        for (Searchable result : allResults) {
-            System.out.println(" - \"" + result.getName() + "\" (длина: " + result.getName().length() + ")");
-        }
+        allResults.forEach(result ->
+                System.out.println(" - \"" + result.getName() + "\" (длина: " + result.getName().length() + ")"));
 
-
-        System.out.println("\n=== Демонстрация работы корзины ===");
+        // Демонстрация работы корзины с Stream API
+        System.out.println("\n=== Демонстрация работы корзины с Stream API ===");
         ProductBasket basket = new ProductBasket();
 
         basket.addProduct(apple);
         basket.addProduct(banana);
         basket.addProduct(orange);
         basket.addProduct(milk);
+        basket.addProduct(new SimpleProduct("Яблоко", 55)); // Второе яблоко
 
         System.out.println("Содержимое корзины:");
         basket.printContents();
 
+        // Демонстрация удаления продуктов
+        System.out.println("\n--- Удаление продукта 'Яблоко' ---");
+        List<Product> removedProducts = basket.removeProductsByName("Яблоко");
+        System.out.println("Удаленные продукты:");
+        if (removedProducts.isEmpty()) {
+            System.out.println("Список пуст");
+        } else {
+            removedProducts.forEach(removed ->
+                    System.out.println(" - " + removed.getName() + ": " + removed.getPrice()));
+        }
 
+        System.out.println("\nСодержимое корзины после удаления яблок:");
+        basket.printContents();
+
+        // Демонстрация поиска наиболее подходящего элемента
         System.out.println("\n=== Поиск наиболее подходящего элемента ===");
 
         try {
@@ -115,7 +120,7 @@ public class App {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
-
+        // Демонстрация очистки корзины
         System.out.println("\n--- Очистка корзины ---");
         basket.clear();
         System.out.println("Содержимое корзины после очистки:");
@@ -126,11 +131,11 @@ public class App {
         if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
         } else {
-            int index = 1;
-            for (Searchable result : results) {
-                System.out.println(index + ". " + result.getStringRepresentation());
-                index++;
-            }
+            final int[] index = {1};
+            results.forEach(result -> {
+                System.out.println(index[0] + ". " + result.getStringRepresentation());
+                index[0]++;
+            });
             System.out.println("Всего найдено: " + results.size() + " результатов");
         }
     }
