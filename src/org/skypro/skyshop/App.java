@@ -11,108 +11,104 @@ import org.skypro.skyshop.search.Searchable;
 import org.skypro.skyshop.search.BestResultNotFound;
 
 import java.util.List;
-import java.util.Map;
+import java.util.Set;
 
 public class App {
     public static void main(String[] args) {
-        System.out.println("=== Демонстрация проверок данных ===");
-
-        try {
-            SimpleProduct invalidProduct1 = new SimpleProduct("", 50);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка при создании продукта с пустым названием: " + e.getMessage());
-        }
-
-        try {
-            SimpleProduct invalidProduct2 = new SimpleProduct("   ", 50);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Ошибка при создании продукта с названием из пробелов: " + e.getMessage());
-        }
-
-        System.out.println("\n=== Создание корректных продуктов ===");
+        // Создаем корректные продукты разных типов
+        System.out.println("=== Создание корректных продуктов ===");
         SimpleProduct apple = new SimpleProduct("Яблоко", 50);
         SimpleProduct banana = new SimpleProduct("Банан", 70);
-        SimpleProduct apple2 = new SimpleProduct("Яблоко", 60); // Второе яблоко с другой ценой
+        SimpleProduct appleDuplicate = new SimpleProduct("Яблоко", 60); // Дубликат по имени
         DiscountedProduct orange = new DiscountedProduct("Апельсин", 100, 20);
-        DiscountedProduct milk = new DiscountedProduct("Молоко", 120, 25);
+        DiscountedProduct milk = new DiscountedProduct("Молоко пастеризованное", 120, 25);
         FixPriceProduct bread = new FixPriceProduct("Хлеб");
-        FixPriceProduct eggs = new FixPriceProduct("Яйца");
+        FixPriceProduct eggs = new FixPriceProduct("Яйца куриные свежие");
 
-        Article appleArticle = new Article("Польза яблок",
-                "Яблоки содержат много витаминов и полезны для здоровья. Яблоки богаты клетчаткой и антиоксидантами.");
+        // Создаем статьи с разной длиной названий для тестирования сортировки
+        Article appleArticle = new Article("Польза яблок для здоровья человека",
+                "Яблоки содержат много витаминов и полезны для здоровья.");
 
-        Article bananaArticle = new Article("Как выбрать бананы",
-                "Выбирайте бананы с желтой кожурой без темных пятен. Зеленые бананы еще не дозрели.");
+        Article bananaArticle = new Article("Бананы",
+                "Выбирайте бананы с желтой кожурой без темных пятен.");
 
-        Article dairyArticle = new Article("Молочные продукты",
-                "Молоко, йогурты и сыры богаты кальцием и важны для здоровья костей. Молоко особенно полезно.");
+        Article dairyArticle = new Article("Молочные продукты и их польза",
+                "Молоко, йогурты и сыры богаты кальцием.");
 
+        Article shortArticle = new Article("Еда",
+                "Общая статья о продуктах питания.");
+
+        // Создаем поисковый движок
         SearchEngine searchEngine = new SearchEngine();
 
+        // Добавляем товары в поисковый движок
         searchEngine.add(apple);
         searchEngine.add(banana);
-        searchEngine.add(apple2);
+        searchEngine.add(appleDuplicate); // Не добавится из-за дубликата имени
         searchEngine.add(orange);
         searchEngine.add(milk);
         searchEngine.add(bread);
         searchEngine.add(eggs);
 
+        // Добавляем статьи в поисковый движок
         searchEngine.add(appleArticle);
         searchEngine.add(bananaArticle);
         searchEngine.add(dairyArticle);
+        searchEngine.add(shortArticle);
 
-        System.out.println("\n=== Поиск по слову 'яблоко' (отсортированная Map) ===");
-        Map<String, Searchable> appleResults = searchEngine.search("яблоко");
+        // Демонстрация работы с дубликатами
+        System.out.println("\n=== Тестирование устранения дубликатов ===");
+        System.out.println("Попытка добавить продукт 'Яблоко' с другой ценой...");
+        searchEngine.add(new SimpleProduct("Яблоко", 100)); // Не добавится
+        System.out.println("Дубликаты автоматически устраняются благодаря Set");
+
+        // Демонстрация измененного поиска с Stream API
+        System.out.println("\n=== Поиск по слову 'яблоко' (Stream API) ===");
+        Set<Searchable> appleResults = searchEngine.search("яблоко");
         printSearchResults(appleResults);
 
-        System.out.println("\n=== Поиск по слову 'молоко' (отсортированная Map) ===");
-        Map<String, Searchable> milkResults = searchEngine.search("молоко");
-        printSearchResults(milkResults);
+        System.out.println("\n=== Поиск по слову 'продукт' (Stream API) ===");
+        Set<Searchable> productResults = searchEngine.search("продукт");
+        printSearchResults(productResults);
 
-        System.out.println("\n=== Поиск по слову 'банан' (отсортированная Map) ===");
-        Map<String, Searchable> bananaResults = searchEngine.search("банан");
-        printSearchResults(bananaResults);
+        System.out.println("\n=== Поиск по всем элементам (пустой запрос) ===");
+        Set<Searchable> allResults = searchEngine.search("");
+        printSearchResults(allResults);
 
-        System.out.println("\n=== Демонстрация работы корзины с удалением ===");
+        // Демонстрация сортировки по длине имени
+        System.out.println("\n=== Демонстрация сортировки по длине имени ===");
+        System.out.println("Результаты отсортированы от самого длинного названия к самому короткому:");
+        allResults.forEach(result ->
+                System.out.println(" - \"" + result.getName() + "\" (длина: " + result.getName().length() + ")"));
+
+        // Демонстрация работы корзины с Stream API
+        System.out.println("\n=== Демонстрация работы корзины с Stream API ===");
         ProductBasket basket = new ProductBasket();
 
         basket.addProduct(apple);
         basket.addProduct(banana);
-        basket.addProduct(apple2);
         basket.addProduct(orange);
         basket.addProduct(milk);
+        basket.addProduct(new SimpleProduct("Яблоко", 55)); // Второе яблоко
 
-        System.out.println("Содержимое корзины до удаления:");
+        System.out.println("Содержимое корзины:");
         basket.printContents();
 
+        // Демонстрация удаления продуктов
         System.out.println("\n--- Удаление продукта 'Яблоко' ---");
         List<Product> removedProducts = basket.removeProductsByName("Яблоко");
         System.out.println("Удаленные продукты:");
         if (removedProducts.isEmpty()) {
             System.out.println("Список пуст");
         } else {
-            for (Product removed : removedProducts) {
-                System.out.println(" - " + removed.getName() + ": " + removed.getPrice());
-            }
+            removedProducts.forEach(removed ->
+                    System.out.println(" - " + removed.getName() + ": " + removed.getPrice()));
         }
 
         System.out.println("\nСодержимое корзины после удаления яблок:");
         basket.printContents();
 
-        System.out.println("\n--- Удаление несуществующего продукта 'Ананас' ---");
-        List<Product> removedNonExistent = basket.removeProductsByName("Ананас");
-        System.out.println("Удаленные продукты:");
-        if (removedNonExistent.isEmpty()) {
-            System.out.println("Список пуст");
-        } else {
-            for (Product removed : removedNonExistent) {
-                System.out.println(" - " + removed.getName() + ": " + removed.getPrice());
-            }
-        }
-
-        System.out.println("\nСодержимое корзины после попытки удаления ананаса:");
-        basket.printContents();
-
+        // Демонстрация поиска наиболее подходящего элемента
         System.out.println("\n=== Поиск наиболее подходящего элемента ===");
 
         try {
@@ -124,22 +120,22 @@ public class App {
             System.out.println("Ошибка: " + e.getMessage());
         }
 
+        // Демонстрация очистки корзины
         System.out.println("\n--- Очистка корзины ---");
         basket.clear();
         System.out.println("Содержимое корзины после очистки:");
         basket.printContents();
     }
 
-    private static void printSearchResults(Map<String, Searchable> results) {
+    private static void printSearchResults(Set<Searchable> results) {
         if (results.isEmpty()) {
             System.out.println("Ничего не найдено");
         } else {
-            int index = 1;
-            for (Map.Entry<String, Searchable> entry : results.entrySet()) {
-                Searchable result = entry.getValue();
-                System.out.println(index + ". " + result.getStringRepresentation());
-                index++;
-            }
+            final int[] index = {1};
+            results.forEach(result -> {
+                System.out.println(index[0] + ". " + result.getStringRepresentation());
+                index[0]++;
+            });
             System.out.println("Всего найдено: " + results.size() + " результатов");
         }
     }
